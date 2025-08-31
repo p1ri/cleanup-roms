@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""
-ROM Cleanup Utility
-------------------
-A simple terminal tool for managing and cleaning up ROM files.
-Features:
-- Change working directory (with subdirectory selection)
-- List all ROM files
-- Search for ROMs by name
-- Tag or delete Japanese ROMs
-- List all ROMs by size and manage them
-- Skip list support
-"""
+
 import os
 
 # ====== CONFIGURATION ======
@@ -24,12 +13,14 @@ def main_menu(current_directory):
     print("        ROM Cleanup Utility")
     print("========================================")
     print(f"Current Directory: {current_directory}")
-    print("01) Change to Default Directory")
+    if current_directory != DEFAULT_DIRECTORY:
+        print("01) Change to Default Directory")
     print("1)  Change Working Directory")
     print("2)  List All ROM Files")
     print("3)  Search for Specific ROMs")
     print("4)  Delete/Tag Japanese ROMs")
     print("5)  Find and Manage ROMs by Size")
+    print("6)  Reset skip.txt and replace.txt")
     print("0/q) Exit")
     print("========================================\n")
 
@@ -152,6 +143,23 @@ def process_all_roms_by_size(directory):
                 return
             else:
                 print("Invalid choice. Please enter d, s, or q.")
+def reset_lists(default_directory):
+    """Reset skip.txt and replace.txt files, creating them if they do not exist."""
+    reset_choice = input("\nWhich files do you want to reset? Type (s)kip, (r)eplace, (b)oth, (q)uit: ").strip().lower()
+    if reset_choice in ('s', 'skip'):
+        open(SKIP_FILE, 'w').close()
+        print(f"\n>>> {SKIP_FILE} has been reset.\n")
+    elif reset_choice in ('r', 'replace'):
+        open(REPLACE_FILE, 'w').close()
+        print(f"\n>>> {REPLACE_FILE} has been reset.\n")
+    elif reset_choice in ('b', 'both'):
+        open(SKIP_FILE, 'w').close()
+        open(REPLACE_FILE, 'w').close()
+        print(f"\n>>> {SKIP_FILE} and {REPLACE_FILE} have been reset or created.\n")
+    elif reset_choice in ('q', 'quit', '0'):
+        print("\n>>> Reset operation cancelled.\n")
+    else:
+        print("\n>>> Invalid choice. Please try again.\n")
 
 # ====== MAIN LOOP ======
 if __name__ == "__main__":
@@ -174,6 +182,8 @@ if __name__ == "__main__":
             process_japanese_roms(current_directory)
         elif choice == '5':
             process_all_roms_by_size(current_directory)
+        elif choice == '6':
+            reset_lists(default_directory)
         elif choice in ['0', 'q']:
             print("Exiting...\n")
             break
